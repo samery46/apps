@@ -36,10 +36,10 @@ Sistem Informasi Manajemen Aset, Inventaris IT, Logistik Stok, dan Operasional b
 ### 2. Modul Operasional (`Transaksi`)
 * **Peminjaman Perangkat (`PinjamResource`):** Peminjaman hardware  karyawan dilengkapi notifikasi email otomatis saat peminjaman dan pengembalian.
 * **Request IT (`RequestItemResource`) & Service Request (`ServiceRequestResource`):** Tiket permohonan komponen baru dan pemeliharaan perbaikan perangkat.
-* **Mutasi Bank :** Pencatatan mutasi kas plant dan pelacakan status pembayaran faktur vendor.
+* **Mutasi Bank (`MutasiResource`):** Pencatatan mutasi kas dan rekonsiliasi rekening bank per plant.
 
 ### 3. Modul Logistik & Gudang (`Stock`)
-* **Transaksi In/Out & View Stock:** Arus barang masuk/keluar dan monitoring stok riil per lokasi plant.
+* **Transaksi In/Out & View Stock:** Arus barang masuk/keluar, monitoring stok riil per lokasi plant, dan ekspor laporan Excel (semua maupun baris terpilih).
 * **Stock Adjustment:** Penyesuaian selisih hasil stock opname fisik gudang.
 * **Stock Copack:** Alur material dan pencatatan stok pihak rekanan maklon (*copacker*).
 
@@ -106,7 +106,7 @@ Dokumentasi teknis mendalam per modul (skema basis data, implementasi model Eloq
 * 🔧 [**Modul 04: Finansial SAP, Service Request & Pengadaan IT**](docs/modules/04-financial-sap-service-ticket.md) — *Hadir sejak `v0.2.0`*
 * 💰 [**Modul 05: Rekonsiliasi Kas Bank Plant & Manufaktur Maklon (Copack)**](docs/modules/05-bank-treasury-copack.md) — *Hadir sejak `v0.3.0`*
 * 📑 [**Modul 06: Pengadaan Nomor Aset & Approval Engine v1**](docs/modules/06-asset-request-approval-v1.md) — *Hadir sejak `v0.4.0`*
-* 📦 [**Modul 07: Manajemen Stok Gudang IT & E-Payment Voucher**](docs/modules/07-warehouse-inventory-epayment.md) — *Hadir sejak `v0.5.0`*
+* 📦 [**Modul 07: Manajemen Stok Gudang IT *(E-Payment Retired v1.1.0)***](docs/modules/07-warehouse-inventory-epayment.md) — *Hadir sejak `v0.5.0`*
 * 🏷️ [**Modul 08: Pelabelan Fisik Aset (Kartu Aset 4-Up) & Notifikasi Operasional**](docs/modules/08-asset-label-cards-notification.md) — *Hadir sejak `v0.6.0`*
 * 🛡️ [**Modul 09: Klaim Insiden Aset & Data Governance**](docs/modules/09-asset-claims-workflow.md) — *Hadir sejak `v1.0.0`*
 

@@ -10,15 +10,15 @@ Sistem ini dikembangkan secara modular dan inkremental. Tabel di bawah memetakan
 
 | No | Modul Fungsional | Berkas Dokumentasi | Diperkenalkan Sejak (*Introduced*) | Pembaruan Terakhir (*Updated In*) | Status | Cakupan Utama |
 | :-: | :--- | :--- | :-: | :-: | :-: | :--- |
-| **01** | **Multi-Company & Access Control (RBAC)** | [`01-organization-access-control.md`](modules/01-organization-access-control.md) | **v0.1.0** *(Jul 2024)* | **v0.5.0** *(Agu 2025)* | `Stable` | Entitas Company, Plant, Departemen, Karyawan, User & Filament Shield RBAC |
+| **01** | **Multi-Company & Access Control (RBAC)** | [`01-organization-access-control.md`](modules/01-organization-access-control.md) | **v0.1.0** *(Jul 2024)* | **v1.2.1** *(Nov 2026)* | `Stable` | Entitas Company, Plant, Departemen, Karyawan, User, Avatar, Panel Access & Filament Shield RBAC |
 | **02** | **Inventaris IT & Peminjaman Perangkat** | [`02-it-hardware-and-loans.md`](modules/02-it-hardware-and-loans.md) | **v0.1.0** *(Jul 2024)* | **v0.6.0** *(Agu 2026)* | `Stable` | Registrasi Hardware IT, Form Pinjam Karyawan, & Mailer Notifikasi |
 | **03** | **Master Asset SAP & Infrastruktur IT** | [`03-asset-master-infrastructure.md`](modules/03-asset-master-infrastructure.md) | **v0.1.0** *(Jul 2024)* | **v0.6.0** *(Agu 2026)* | `Stable` | Register Aset Tetap SAP, UID SAP, Lisensi Software, Jaringan, & Penomoran |
 | **04** | **Finansial SAP, Service Request & Pengadaan IT** | [`04-financial-sap-service-ticket.md`](modules/04-financial-sap-service-ticket.md) | **v0.2.0** *(Okt 2024)* | **v0.2.0** *(Okt 2024)* | `Stable` | Akun GL & Profit Center, Helpdesk Tiket Servis, Log Pemakaian Aset, Kategori |
 | **05** | **Rekonsiliasi Kas Bank & Maklon (Copack)** | [`05-bank-treasury-copack.md`](modules/05-bank-treasury-copack.md) | **v0.3.0** *(Feb 2025)* | **v0.3.0** *(Feb 2025)* | `Stable` | Mutasi Rekening Koran Bank per Plant, Manajemen Material Toller/Copack |
 | **06** | **Pengadaan Aset & Approval Engine v1** | [`06-asset-request-approval-v1.md`](modules/06-asset-request-approval-v1.md) | **v0.4.0** *(Jun 2025)* | **v0.4.0** *(Jun 2025)* | `Stable` | Pengajuan Nomor Aset Baru, Cost Center, Asset Group, Approval Setting, PDF |
-| **07** | **Manajemen Stok Gudang & E-Payment Voucher** | [`07-warehouse-inventory-epayment.md`](modules/07-warehouse-inventory-epayment.md) | **v0.5.0** *(Agu 2025)* | **v0.5.0** *(Agu 2025)* | `Stable` | Transaksi Masuk/Keluar, Stock Opname, Database View Saldo Real-Time, E-Payment |
+| **07** | **Manajemen Stok Gudang IT *(E-Payment Retired v1.1.0)*** | [`07-warehouse-inventory-epayment.md`](modules/07-warehouse-inventory-epayment.md) | **v0.5.0** *(Agu 2025)* | **v1.2.1** *(Nov 2026)* | `Current` | Transaksi Masuk/Keluar, Stock Opname, View Stock Real-Time & Ekspor Excel *(E-Payment dihapus di v1.1.0)* |
 | **08** | **Kartu Label Aset Fisik & Optimasi** | [`08-asset-label-cards-notification.md`](modules/08-asset-label-cards-notification.md) | **v0.6.0** *(Agu 2026)* | **v0.6.0** *(Agu 2026)* | `Stable` | Cetak Kartu Aset A4 Grid (4-Up DomPDF), Filter Kueri Tipe Aset |
-| **09** | **Klaim Insiden Aset & Data Governance** | [`09-asset-claims-workflow.md`](modules/09-asset-claims-workflow.md) | **v1.0.0** *(Nov 2026)* | **v1.0.0** *(Nov 2026)* | `Current` | Laporan Kerusakan/Kehilangan Aset, Live Approval Preview, PDF BAP, Excel Export |
+| **09** | **Klaim Insiden Aset & Data Governance** | [`09-asset-claims-workflow.md`](modules/09-asset-claims-workflow.md) | **v1.0.0** *(Nov 2026)* | **v1.2.0** *(Nov 2026)* | `Stable` | Laporan Klaim Aset, Email Signed-URL Approval, Shield RBAC, Live Preview, PDF BAP, Excel Export |
 
 ---
 

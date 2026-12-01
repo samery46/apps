@@ -1,9 +1,9 @@
 # 🛡️ Modul 09: Klaim Insiden Aset & Data Governance
 
-> **Status Modul:** `Production / Baseline v1.0.0`  
+> **Status Modul:** `Production / Stable (v1.2.0)`  
 > **Diperkenalkan Sejak:** `v1.0.0` (18 November 2026)  
-> **Pembaruan Terakhir:** `v1.0.0` (18 November 2026)  
-> **Ruang Lingkup:** Insiden Kerusakan/Kehilangan Aset, Klaim Asuransi, Approval Dinamis Multi-Level, Live Preview, Proteksi Audit Trail, Ekspor PDF BAP & Excel
+> **Pembaruan Terakhir:** `v1.2.0` (25 November 2026)  
+> **Ruang Lingkup:** Insiden Kerusakan/Kehilangan Aset, Klaim Asuransi, Approval Dinamis Multi-Level, Email Signed-URL Approval, Shield RBAC, Live Preview, Proteksi Audit Trail, Ekspor PDF BAP & Excel
 
 ---
 
@@ -19,6 +19,10 @@
   - Proteksi berkas lampiran fisik pada level Form Repeater dan Model Hook `static::deleting`.
   - Prioritas tampilan kueri: dokumen yang sedang menunggu giliran approval dari pengguna yang sedang login otomatis tampil di baris teratas.
   - Ekspor dokumen resmi berstandar arsip fisik Berita Acara (PDF A4 Portrait) dengan stempel pengesahan digital dan rekapitulasi data Excel via `ClaimExport`.
+- **v1.2.0 (2026-11-25):**
+  - **Email-Based Quick Approval via Signed URLs:** Penambahan `ClaimNotificationService`, Mailable (`ClaimApprovalRequestMail` dengan Signed URL berlaku 30 hari & `ClaimStatusNotificationMail`), `ClaimApprovalController` dengan middleware `signed` dan *idempotency/sequential guard*, serta tampilan respon web (`claims/approval_result.blade.php` & `claims/approval_reject_form.blade.php`).
+  - **Sinkronisasi Trigger Dua Arah:** Otomasi email di `ClaimObserver::created` (Step 1) maupun pada tombol Approve/Reject di panel web `ClaimResource`.
+  - **Integrasi Filament Shield RBAC:** Implementasi `HasShieldPermissions` + `getPermissionPrefixes()` pada `ClaimResource` & `WorkflowConfigResource`, serta pendaftaran `ClaimPolicy` & `WorkflowConfigPolicy` di `AuthServiceProvider`.
 
 ---
 
@@ -48,14 +52,15 @@ erDiagram
 
     CLAIMS {
         bigint id PK
-        string ticket_number "Auto Ticket: CLM/PL01/202611/0001"
+        string ticket_number "Auto Ticket: 001/CLM/J302/09/2026"
         bigint plant_id FK
         bigint asset_id FK
-        datetime incident_date "Accident Timestamp"
-        decimal estimated_loss "Financial Loss Amount"
-        text background "Incident Background"
-        text chronology "Step-by-step Chronology"
-        string status "draft / in_progress / approved / rejected"
+        enum incident_type "rusak / hilang"
+        datetime tgl_kejadian "Accident Timestamp"
+        decimal estimasi_kerugian "Financial Loss Amount"
+        text latar_belakang "Incident Background"
+        text kronologi "Step-by-step Chronology"
+        enum status "pending / approved / rejected"
         bigint created_by_user_id FK
         datetime deleted_at
     }
@@ -63,11 +68,9 @@ erDiagram
     CLAIM_ATTACHMENTS {
         bigint id PK
         bigint claim_id FK
-        string file_name "Original Filename"
+        string nama_file_asli "Original Filename"
         string file_path "Storage Path"
-        string file_type "MIME Type"
-        bigint file_size
-        text description
+        string keterangan
     }
 
     CLAIM_APPROVALS {
@@ -75,9 +78,9 @@ erDiagram
         bigint claim_id FK
         bigint user_id FK "Approver"
         integer step_order "1, 2, 3..."
-        string status "pending / approved / rejected"
-        datetime approved_at
-        text notes
+        enum status "pending / approved / rejected"
+        timestamp action_at
+        text catatan
     }
 
     WORKFLOW_CONFIGS {
@@ -120,37 +123,36 @@ public function isUserCurrentApprover(User $user): bool
 }
 
 // Menjalankan persetujuan dan melanjutkan status ke langkah berikutnya
-public function approve(User $user, ?string $notes = null): void
+public function approve(int $currentStep, int $userId, ?string $catatan = null): bool
 {
-    $currentStep = $this->currentStepOrder();
     $approval = $this->approvals()
-        ->where('status', 'pending')
         ->where('step_order', $currentStep)
-        ->where('user_id', $user->id)
-        ->firstOrFail();
+        ->where('user_id', $userId)
+        ->where('status', 'pending')
+        ->first();
+
+    if (!$approval) {
+        throw new \Exception("Step approval tidak ditemukan atau sudah diproses.");
+    }
 
     $approval->update([
-        'status' => 'approved',
-        'approved_at' => now(),
-        'notes' => $notes,
+        'status'    => 'approved',
+        'action_at' => now(),
+        'catatan'   => $catatan,
     ]);
 
-    // Jika seluruh urutan step sudah disetujui, ubah status utama klaim
-    if (!$this->approvals()->where('status', 'pending')->exists()) {
+    $hasPending = $this->approvals()->where('status', 'pending')->exists();
+    if (!$hasPending) {
         $this->update(['status' => 'approved']);
-    } else {
-        $this->update(['status' => 'in_progress']);
     }
+
+    return true;
 }
 
-// Mengunci dokumen jika approval sudah dimulai
+// Mengunci dokumen jika sudah selesai atau sudah ada persetujuan
 public function canBeEdited(): bool
 {
-    if (in_array($this->status, ['approved', 'rejected'])) {
-        return false;
-    }
-    // Jika ada salah satu approver yang sudah approve/reject, form dikunci permanen
-    return !$this->approvals()->whereIn('status', ['approved', 'rejected'])->exists();
+    return $this->status === 'pending' && ! $this->hasAnyApproval();
 }
 ```
 
@@ -166,6 +168,8 @@ public function canBeEdited(): bool
 | **Thumbnail & Tab Baru** | Komponen custom HTML view di kolom tabel dengan efek CSS zoom dan badge file | Mempercepat verifikasi bukti fisik tanpa harus membuka satu per satu halaman edit klaim. |
 | **Cetak BAP Resmi (PDF)** | Template [`claim-document.blade.php`](file:///home/netcom/apps/resources/views/pdf/claim-document.blade.php) berorientasi A4 Portrait | Menghasilkan berkas cetak fisik formal lengkap dengan stempel digital untuk klaim ke pihak asuransi. |
 | **Rekapitulasi Excel** | Class [`ClaimExport.php`](file:///home/netcom/apps/app/Exports/ClaimExport.php) dengan styling Auto-Size | Memudahkan tim Accounting menganalisis total kerugian finansial per periode. |
+| **Email Quick Approval (`v1.2.0`)** | [`ClaimNotificationService.php`](file:///home/netcom/apps/app/Services/ClaimNotificationService.php), [`ClaimApprovalRequestMail.php`](file:///home/netcom/apps/app/Mail/ClaimApprovalRequestMail.php), [`ClaimApprovalController.php`](file:///home/netcom/apps/app/Http/Controllers/ClaimApprovalController.php) | Memungkinkan approver menyetujui atau menolak klaim langsung dari email via *Temporary Signed URL* (berlaku 30 hari) tanpa harus login manual. |
+| **Shield RBAC (`v1.2.0`)** | `HasShieldPermissions` pada `ClaimResource` & `WorkflowConfigResource`, serta [`ClaimPolicy.php`](file:///home/netcom/apps/app/Policies/ClaimPolicy.php) & [`WorkflowConfigPolicy.php`](file:///home/netcom/apps/app/Policies/WorkflowConfigPolicy.php) | Mengontrol hak akses granular (`view`, `create`, `update`, `delete`, `restore`, `force_delete`) melalui menu *Shield / Roles*. |
 
 ---
 
@@ -177,14 +181,14 @@ flowchart TD
     B --> C{Plant Memiliki Approver?}
     C -- Tidak Ada --> D[Blokir Submit: Munculkan Pesan Error & Link Konfigurasi]
     C -- Ada --> E[Submit Form Klaim]
-    E --> F[ClaimObserver Menyalin WorkflowConfig ke ClaimApproval]
-    F --> G[Tiket Berstatus: In Progress]
-    G --> H[Dokumen Terkunci Secara Immutability]
-    H --> I[Approver Tingkat 1 Review & Approve]
+    E --> F[ClaimObserver Menyalin WorkflowConfig ke ClaimApproval & Kirim Email Step 1]
+    F --> G[Tiket Berstatus: Pending]
+    G --> H[Approver Tingkat 1 Review via Web / Signed URL Email & Approve]
+    H --> I[Dokumen Terkunci Secara Immutability]
     I --> J{Ada Step Berikutnya?}
-    J -- Ada --> K[Approver Tingkat 2 Review & Approve]
+    J -- Ada --> K[ClaimNotificationService Kirim Email ke Approver Berikutnya]
     K --> J
-    J -- Tidak (Selesai) --> L[Status Tiket: APPROVED]
+    J -- Tidak (Selesai) --> L[Status Tiket: APPROVED & Kirim Notifikasi ke Pembuat Tiket]
     L --> M[Export Berita Acara Resmi PDF & Kirim ke Asuransi]
 ```
 
@@ -197,4 +201,6 @@ flowchart TD
 | Form pembuatan tiket klaim ditolak saat simpan | Plant yang dipilih belum memiliki konfigurasi approver di tabel `workflow_configs` | Buka menu **Workflow Config**, tambahkan urutan user approver untuk plant tersebut. |
 | Tombol Edit tidak muncul di baris tabel | Dokumen klaim sudah disetujui minimal oleh satu level approver | Ini adalah fitur keamanan sistem (*by design*). Dokumen yang sudah disetujui tidak boleh diubah isinya. |
 | Lampiran PDF / Gambar tidak terbuka saat diklik | Symlink direktori storage terputus | Jalankan perintah terminal: `php artisan storage:link`. |
-| Format angka estimasi kerugian tampil dengan `.00` | Format number format lama belum disesuaikan | Sistem sudah menggunakan `number_format($claim->estimated_loss, 0, ',', '.')` untuk menghasilkan format bersih tanpa desimal (contoh: `Rp 2.000.000`). |
+| Format angka estimasi kerugian tampil dengan `.00` | Format number format lama belum disesuaikan | Sistem sudah menggunakan `number_format($claim->estimasi_kerugian, 0, ',', '.')` untuk menghasilkan format bersih tanpa desimal (contoh: `Rp 2.000.000`). |
+| Link approval email mengembalikan `403 Invalid Signature` | Link sudah melewati masa berlaku (30 hari) atau parameter URL termodifikasi | Minta approver login langsung ke panel `/admin/claims` untuk memproses tiket secara manual. |
+| Role Shield tidak memunculkan permission modul Klaim | Command generate Shield belum dijalankan setelah update | Jalankan `php artisan shield:generate --resource=ClaimResource,WorkflowConfigResource` di terminal. |

@@ -2,8 +2,8 @@
 
 > **Status Modul:** `Production / Stable`  
 > **Diperkenalkan Sejak:** `v0.1.0` (18 Juli 2024)  
-> **Pembaruan Terakhir:** `v0.5.0` (27 Agustus 2025)  
-> **Ruang Lingkup:** Master Organisasi, Data Karyawan, Autentikasi & Otorisasi
+> **Pembaruan Terakhir:** `v1.2.1` (25 November 2026)  
+> **Ruang Lingkup:** Master Organisasi, Data Karyawan, Autentikasi, Profil Avatar & Otorisasi
 
 ---
 
@@ -15,6 +15,10 @@
   - Pembuatan tabel pivot `plant_user` untuk memetakan penugasan user ke satu atau lebih pabrik (multi-plant authorization).
 - **v0.5.0 (2025-08-27):**
   - Penguatan isolasi data operasional: standarisasi kolom `plant_id` pada transaksi (Stok, Mutasi, dan Tiket) agar mengacu secara ketat ke tabel `plants`.
+- **v1.2.1 (2026-11-25):**
+  - Perbaikan `User::getFilamentAvatarUrl()` agar mengembalikan URL publik melalui `Storage::disk('public')->url($this->avatar_url)` serta sinkronisasi `config/filament-edit-profile.php` dan `AdminPanelProvider` untuk halaman `admin/my-profile`.
+  - Pembaruan `User::canAccessPanel()` dengan bypass otomatis untuk peran `super_admin` dan penambahan domain `@ketik-kan.site` (case-insensitive).
+  - Penambahan berkas migrasi `2026_11_25_110141_create_jobs_table.php` untuk dukungan antrean notifikasi lupa kata sandi.
 
 ---
 
@@ -128,6 +132,8 @@ public function departemen(): BelongsTo
 - Mengimplementasikan antarmuka `FilamentUser` dan `HasAvatar`.
 - Menggunakan traits: `HasRoles`, `HasPanelShield`, `HasApiTokens`, `SoftDeletes`.
 - Relasi `plants()`: `belongsToMany(Plant::class)` untuk membatasi kueri panel hanya pada plant yang ditugaskan ke user tersebut.
+- Otorisasi Panel (`canAccessPanel()`): Mengizinkan akses otomatis bagi user dengan role `super_admin`, serta memvalidasi domain email yang diizinkan (`@club.co.id`, `@aibm.co.id`, `@gmail.com`, `@indofood.co.id`, `@ketikkan.com`, `@ketik-kan.site`).
+- Avatar Profil (`getFilamentAvatarUrl()`): Mengonversi path kolom `avatar_url` menjadi URL publik via `Storage::disk('public')->url($this->avatar_url)` (atau mengembalikan langsung jika sudah berbentuk URL valid).
 
 ---
 
@@ -164,3 +170,6 @@ public function departemen(): BelongsTo
 | Karyawan tidak muncul di dropdown saat membuat tiket/klaim | Kolom `is_aktif` pada record karyawan bernilai `false` (0) | Pastikan status karyawan diaktifkan melalui menu `KaryawanResource`. |
 | User baru tidak bisa melihat data transaksi plant tertentu | Record relasi di tabel pivot `plant_user` belum ditambahkan | Buka `UserResource`, pilih tab/field **Plants**, centang lokasi plant yang diizinkan untuk user tersebut. |
 | Error `Select::isOptionDisabled(): Argument #2 ($label) must be string, null given` | Ada record `plant` atau `company` dengan nama `NULL` di database | Selalu sediakan fallback label saat mapping options: `$plant->nama ?? 'Tanpa Nama'`. |
+| Login ditolak (*"Kredensial yang diberikan tidak dapat ditemukan"*) padahal password benar | Domain email user belum terdaftar di `User::canAccessPanel()` | Pastikan domain email terdaftar pada `$allowedDomains` di `User.php` atau user memiliki role `super_admin`. |
+| Foto profil di `admin/my-profile` tidak tampil | `getFilamentAvatarUrl()` mengembalikan path mentah tanpa prefix `/storage/`, atau `php artisan storage:link` belum dijalankan | Pastikan `getFilamentAvatarUrl()` memakai `Storage::disk('public')->url(...)` dan `config/filament-edit-profile.php` diset ke `'disk' => 'public'`. |
+| Fitur Lupa Kata Sandi error `Table 'jobs' doesn't exist` | `QUEUE_CONNECTION=database` di `.env` namun migrasi tabel `jobs` belum dijalankan | Jalankan `php artisan migrate` (untuk membuat tabel `jobs`) atau ubah `QUEUE_CONNECTION=sync` di `.env` untuk pengiriman langsung. |

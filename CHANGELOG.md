@@ -10,7 +10,8 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1
 
 | Versi | Tanggal Rilis | Sorotan Utama (*Key Highlights*) | Status |
 | :---: | :---: | :--- | :---: |
-| **[v1.2.0]** | **2026-11-25** | **Email-Based Quick Approval & Shield RBAC untuk Klaim Aset** | `Current` |
+| **[v1.2.1]** | **2026-11-25** | **ViewStock Excel Export & Perbaikan Auth/Avatar:** Virtual PK `view_stocks`, Avatar URL, Domain Panel, Tabel `jobs` | `Current` |
+| **[v1.2.0]** | **2026-11-25** | **Email-Based Quick Approval & Shield RBAC untuk Klaim Aset** | `Stable` |
 | **[v1.1.0]** | **2026-11-19** | **Penyederhanaan Sistem:** Penghapusan Modul E-Payment | `Stable` |
 | **[v1.0.0]** | **2026-11-18** | **Baseline Produksi:** Modul Klaim Insiden Aset, Live Approval Preview, Arsip PDF & Excel | `Stable` |
 | **[v0.6.0]** | **2026-08-20** | Cetak Kartu Aset A4 PDF (4-Card), Filter Tipe Aset, Notifikasi Email Pinjam | `Stable` |
@@ -21,6 +22,26 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1
 | **[v0.1.0]** | **2024-07-18** | Inisiasi Fondasi: Master Organisasi, Hardware IT, Modul Pinjam & Filament Shield | `Initial` |
 
 ---
+
+## [1.2.1] - 2026-11-25
+> **Milestone:** *ViewStock Excel Export, Auth/Avatar Fixes & Queue Migration*
+
+### 🚀 Added
+- **Ekspor Excel `ViewStock` (Semua & Terpilih):**
+  - Penambahan tombol header action `Export Excel (Semua)` dan pembaruan bulk action `Export Excel (Terpilih)` pada `ViewStockResource`.
+  - Pembaruan `ViewStockExport` menggunakan relasi Eloquent `ViewStock::with(['barang', 'plant'])` serta trait `ShouldAutoSize`.
+- **Migrasi Tabel Antrean (`jobs`):**
+  - Penambahan berkas migrasi `2026_11_25_110141_create_jobs_table.php` untuk mendukung driver antrean database (seperti notifikasi reset password).
+
+### 🐛 Fixed
+- **Perbaikan MySQL View & Bulk Action `view_stocks`:**
+  - Perubahan security context view menjadi `SQL SECURITY INVOKER` untuk mengatasi error definer `'sail'@'%` (`2026_11_25_144700_fix_view_stocks_definer.php`).
+  - Penambahan kolom virtual `CONCAT(t.barang_id, '-', t.plant_id) AS id` pada view `view_stocks` (`2026_11_25_145500_add_id_to_view_stocks.php`), penyesuaian `$primaryKey = 'id'` (`string`) pada model `ViewStock`, serta pembaruan `ListViewStocks::getTableRecordKey()` untuk mengatasi error `Unknown column 'view_stocks.'` saat bulk export.
+- **Tampilan Foto Profil (`admin/my-profile`):**
+  - Perbaikan `User::getFilamentAvatarUrl()` agar menghasilkan URL publik melalui `Storage::disk('public')->url(...)` (serta menjaga dukungan URL eksternal).
+  - Penyesuaian `config/filament-edit-profile.php` (`disk => 'public'`, `avatar_column => 'avatar_url'`) dan konfigurasi direktori `avatars` di `AdminPanelProvider`.
+- **Otorisasi Akses Panel Login (`User::canAccessPanel`):**
+  - Penambahan bypass akses untuk peran `super_admin` serta penambahan domain `@ketik-kan.site` dengan perbandingan case-insensitive (`strtolower`) agar pengguna tetap dapat login setelah reset kata sandi.
 
 ## [1.2.0] - 2026-11-25
 > **Milestone:** *Email-Based Quick Approval & Shield RBAC Integration for Asset Claims*
