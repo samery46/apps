@@ -10,7 +10,8 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1
 
 | Versi | Tanggal Rilis | Sorotan Utama (*Key Highlights*) | Status |
 | :---: | :---: | :--- | :---: |
-| **[v1.2.1]** | **2026-11-25** | **ViewStock Excel Export & Perbaikan Auth/Avatar:** Virtual PK `view_stocks`, Avatar URL, Domain Panel, Tabel `jobs` | `Current` |
+| **[v1.3.0]** | **2026-12-03** | **UI & User Enhancement:** Custom Login Laravel Theme, In-App Changelog & Badge Versi, Kolom `NIK` & `Job Title` User | `Current` |
+| **[v1.2.1]** | **2026-11-25** | **ViewStock Excel Export & Perbaikan Auth/Avatar:** Virtual PK `view_stocks`, Avatar URL, Domain Panel, Tabel `jobs` | `Stable` |
 | **[v1.2.0]** | **2026-11-25** | **Email-Based Quick Approval & Shield RBAC untuk Klaim Aset** | `Stable` |
 | **[v1.1.0]** | **2026-11-19** | **Penyederhanaan Sistem:** Penghapusan Modul E-Payment | `Stable` |
 | **[v1.0.0]** | **2026-11-18** | **Baseline Produksi:** Modul Klaim Insiden Aset, Live Approval Preview, Arsip PDF & Excel | `Stable` |
@@ -22,7 +23,19 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1
 | **[v0.1.0]** | **2024-07-18** | Inisiasi Fondasi: Master Organisasi, Hardware IT, Modul Pinjam & Filament Shield | `Initial` |
 
 ---
-
+## [1.3.0] - 2026-12-03
+> **Milestone:** *In-App Versioning, Custom Laravel Login UI & User Profile Enrichment*
+### 🚀 Added
+- **Catatan Versi & Badge Versi Dalam Aplikasi (`In-App Changelog`):**
+  - Penambahan `VersionHelper` sebagai *Single Source of Truth* yang mengekstrak versi rilis terbaru dan merender `CHANGELOG.md` ke HTML via `Str::markdown()`.
+  - Halaman Filament `Changelog` (`/admin/changelog`) pada grup menu *Setting* untuk seluruh pengguna panel.
+  - Pemasangan `PanelsRenderHook::SIDEBAR_FOOTER` (badge klik-langsung ke halaman Catatan Versi) dan `PanelsRenderHook::AUTH_LOGIN_FORM_AFTER` di `AdminPanelProvider`.
+- **Halaman Login Split-Screen Khas Theme Laravel (`CustomLogin`):**
+  - Implementasi `App\Filament\Pages\Auth\CustomLogin` dan view `resources/views/filament/pages/auth/login.blade.php` dengan tata letak 2 kolom responsif, latar grid & glow `#FF2D20` khas Laravel, panel branding AppsClub, serta dukungan mode terang/gelap.
+- **Penambahan Kolom `NIK` & `Job Title` pada Manajemen User:**
+  - Migrasi `2026_12_03_095503_add_nik_and_job_title_to_users_table.php` untuk menambahkan kolom fisik `nik` (`unique`, `nullable`) dan `job_title` pada tabel `users`.
+  - Penambahan field input & kolom tabel pada `UserResource` serta pendaftaran `$fillable` di model `User`.
+  
 ## [1.2.1] - 2026-11-25
 > **Milestone:** *ViewStock Excel Export, Auth/Avatar Fixes & Queue Migration*
 

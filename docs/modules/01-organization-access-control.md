@@ -17,8 +17,10 @@
   - Penguatan isolasi data operasional: standarisasi kolom `plant_id` pada transaksi (Stok, Mutasi, dan Tiket) agar mengacu secara ketat ke tabel `plants`.
 - **v1.2.1 (2026-11-25):**
   - Perbaikan `User::getFilamentAvatarUrl()` agar mengembalikan URL publik melalui `Storage::disk('public')->url($this->avatar_url)` serta sinkronisasi `config/filament-edit-profile.php` dan `AdminPanelProvider` untuk halaman `admin/my-profile`.
-  - Pembaruan `User::canAccessPanel()` dengan bypass otomatis untuk peran `super_admin` dan penambahan domain `@ketik-kan.site` (case-insensitive).
+  - Pembaruan `User::canAccessPanel()` dengan bypass otomatis untuk peran `super_admin` (case-insensitive).
   - Penambahan berkas migrasi `2026_11_25_110141_create_jobs_table.php` untuk dukungan antrean notifikasi lupa kata sandi.
+- **v1.3.0 (2026-12-03):**
+  - Penambahan Kolom `NIK` & `Job Title` pada Manajemen User. di berkas Migrasi `2026_12_03_095503_add_nik_and_job_title_to_users_table.php` untuk menambahkan kolom fisik `nik` (`unique`, `nullable`) dan `job_title` pada tabel `users`.
 
 ---
 

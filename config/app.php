@@ -19,6 +19,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | This value represents the fallback application version displayed in the
+    | UI when CHANGELOG.md is not available.
+    |
+    */
+
+    'version' => env('APP_VERSION', '1.2.1'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

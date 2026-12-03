@@ -46,6 +46,15 @@ class UserResource extends Resource
                                     ->email()
                                     ->required()
                                     ->maxLength(255),
+                                Forms\Components\TextInput::make('nik')
+                                    ->label('NIK')
+                                    ->placeholder('Nomor Induk Karyawan')
+                                    ->unique(ignoreRecord: true)
+                                    ->maxLength(50),
+                                Forms\Components\TextInput::make('job_title')
+                                    ->label('Job Title')
+                                    ->placeholder('Contoh: FA Manager / Plant Manager')
+                                    ->maxLength(255),
                                 // Forms\Components\DateTimePicker::make('email_verified_at'),
                                 Forms\Components\TextInput::make('password')
                                     ->password()
@@ -104,6 +113,16 @@ class UserResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
+                Tables\Columns\TextColumn::make('nik')
+                    ->label('NIK')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('job_title')
+                    ->label('Job Title')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('email')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('roles.name')

@@ -2,8 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\CustomLogin;
 use App\Filament\Resources\UserResource;
+use App\Helpers\VersionHelper;
 use BezhanSalleh\FilamentShield\Resources\RoleResource;
+use Filament\View\PanelsRenderHook;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -35,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(CustomLogin::class)
             // di custom
             // ->registration()
             ->passwordReset()
@@ -100,6 +103,20 @@ class AdminPanelProvider extends PanelProvider
                         directory: 'avatars',
                         rules: 'mimes:jpeg,png,jpg,webp|max:2048'
                     )
-            ]);
+            ])
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_FOOTER,
+                fn (): string => view('filament.components.version-badge', [
+                    'version' => VersionHelper::current(),
+                    'clickable' => true,
+                ])->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): string => view('filament.components.version-badge', [
+                    'version' => VersionHelper::current(),
+                    'clickable' => false,
+                ])->render(),
+            );
     }
 }
